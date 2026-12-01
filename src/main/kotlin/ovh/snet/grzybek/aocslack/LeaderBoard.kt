@@ -62,11 +62,11 @@ data class LeaderBoard(val ownerId: Int, val event: String, val members: Map<Str
         }
 
         fun getLocalScoreMessage(place: Int): String {
-            return "${place}) *${getMemberName()}* ${localScore}\n"
+            return "${place}) ${getMemberName()}: ${localScore} points"
         }
 
         fun getStarMessage(place: Int): String {
-            return "${place}) *${getMemberName()}* ${stars}\n"
+            return "${place}) ${getMemberName()}: ${stars} stars"
         }
 
 
@@ -75,7 +75,7 @@ data class LeaderBoard(val ownerId: Int, val event: String, val members: Map<Str
 
     data class Star(val member: String, val day: Int, val star: Int) {
         fun getMessage(): String {
-            return "*${member}* just solved part $star of day $day :tada:\n"
+            return "${member} just solved part $star of day $day 🎉"
         }
     }
 }

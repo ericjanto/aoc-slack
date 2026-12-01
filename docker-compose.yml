@@ -1,12 +1,14 @@
-version: '3.8'
-
 services:
-  aoc-slack:
-    image: ericjanto/aoc-slack:latest
-    container_name: aoc-slack
+  aoc-ntfy:
+    build: .
+    image: jantoeric/aoc-ntfy:latest
+    container_name: aoc-ntfy
     environment:
-      - AOC_SLACK_LEADERBOARD_ID={LEADERBOARD_ID}
-      - AOC_SLACK_SESSION={AOC_SESSION}
-      - AOC_SLACK_WEBHOOK_URL={SLACK_WEBHOOK_URL}
+      AOC_SLACK_LEADERBOARD_ID: "REPLACE_WITH_YOUR_LEADERBOARD_ID"
+      AOC_SLACK_SESSION: "PASTE_NEW_AOC_SESSION_HERE"
+      AOC_SLACK_YEAR: "2026"
+      AOC_NTFY_URL: "https://ntfy.sh/REPLACE_WITH_YOUR_UNIQUE_TOPIC"
+      # Optional: token for a topic that requires authentication.
+      # AOC_NTFY_TOKEN: "tk_REPLACE_WITH_YOUR_TOKEN"
     network_mode: host
     restart: always

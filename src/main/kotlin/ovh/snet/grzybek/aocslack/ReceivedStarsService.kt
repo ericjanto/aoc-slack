@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service
 @Service
 class ReceivedStarsService(
     private val leaderboardClient: LeaderboardClient,
-    private val slackNotifier: SlackNotifier
+    private val ntfyNotifier: NtfyNotifier
 ) {
 
     private var leaderBoard: LeaderBoard = leaderboardClient.getLeaderBoard()
@@ -15,12 +15,13 @@ class ReceivedStarsService(
     fun notifyReceivedStarts() {
         val newLeaderBoard = leaderboardClient.getLeaderBoard()
         val newStars = leaderBoard.findNewStars(newLeaderBoard)
-        notifySlack(newStars)
+        notifyStars(newStars)
         leaderBoard = newLeaderBoard
     }
 
-    fun notifySlack(stars: List<LeaderBoard.Star>) {
+    fun notifyStars(stars: List<LeaderBoard.Star>) {
+        if (stars.isEmpty()) return
         val text = stars.joinToString("\n") { it.getMessage() }
-        slackNotifier.sendSlackMessage(text)
+        ntfyNotifier.sendMessage("Advent of Code - new stars", text)
     }
 }

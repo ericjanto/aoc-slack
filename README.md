@@ -46,6 +46,36 @@ Both cron expressions follow the JVM's timezone. Notifications go to the same
 ntfy topic. The bot fetches an initial leaderboard at startup and then reports
 changes, not historical stars. Its snapshot is in memory, not persisted.
 
+## Run the published Docker image
+
+The public [Docker Hub image](https://hub.docker.com/r/jantoeric/aoc-ntfy) is
+`jantoeric/aoc-ntfy:latest`. It supports **Linux AMD64 and ARM64**; Docker selects
+the correct architecture automatically. No local build or registry login is required.
+
+Create a local `.env` file with your own values:
+
+```dotenv
+AOC_SLACK_LEADERBOARD_ID=REPLACE_WITH_YOUR_LEADERBOARD_ID
+AOC_SLACK_SESSION=REPLACE_WITH_YOUR_AOC_SESSION
+AOC_NTFY_URL=https://ntfy.sh/REPLACE_WITH_YOUR_UNIQUE_TOPIC
+# Optional for protected topics:
+# AOC_NTFY_TOKEN=tk_REPLACE_WITH_YOUR_TOKEN
+# AOC_SLACK_YEAR=2026
+```
+
+Then run:
+
+```sh
+chmod 600 .env
+docker pull jantoeric/aoc-ntfy:latest
+docker run -d --name aoc-ntfy --restart unless-stopped \
+  --env-file .env jantoeric/aoc-ntfy:latest
+```
+
+The year defaults to the current year. Follow logs with `docker logs -f aoc-ntfy`.
+The bot does not send a notification at startup; new-star alerts and daily rankings
+follow the configured schedules.
+
 ## Docker Compose (local build)
 
 Edit the placeholders in `docker-compose.yml`, then run:
@@ -60,18 +90,8 @@ Do not commit real AoC cookies or ntfy tokens to source control.
 
 ## Portainer
 
-The old `jantoeric/aoc-slack:latest` image cannot publish to ntfy. Build this modified
-code once as a **new image**, then make it available on your Portainer Docker host.
-For an amd64 host:
-
-```sh
-docker buildx build --platform linux/amd64 -t jantoeric/aoc-ntfy:latest --load .
-```
-
-Use `linux/arm64` instead for an ARM host. If building on a different computer,
-you can push the new image to a registry you control (after `docker login`) or
-transfer it with `docker save` / `docker load`. The tag below is a suggested tag,
-not an image already published by this project.
+The old `jantoeric/aoc-slack:latest` image cannot publish to ntfy. Use the public
+`jantoeric/aoc-ntfy:latest` image instead; no local build or image transfer is needed.
 
 Paste the following into a Portainer **Stack** and replace the placeholders:
 
@@ -90,9 +110,9 @@ services:
     restart: always
 ```
 
-If you loaded/built the image directly on the Portainer host, leave **Re-pull image**
-disabled. Stop the old Slack stack before deploying this one (both use host
-networking and the app listens on port 8080).
+Enable **Re-pull image** when updating the stack to fetch the current `latest` image.
+Stop the old Slack stack before deploying this one (both use host networking and
+the app listens on port 8080).
 
 ## Development and tests
 
